@@ -1,5 +1,6 @@
 using Building_Blocks.Extensions;
 using Carter;
+using Catalog.APi.Data;
 using Marten;
 using Scalar.AspNetCore;
 
@@ -15,7 +16,10 @@ builder.Services.AddMarten(config =>
 {
     config.Connection(builder.Configuration.GetConnectionString("CatalogDb")!);
 }).UseLightweightSessions(); // best practice for our case
-
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.InitializeMartenWith<CatalogInitialData>();
+}
 var app = builder.Build();
 
 app.UseExceptionHandler();

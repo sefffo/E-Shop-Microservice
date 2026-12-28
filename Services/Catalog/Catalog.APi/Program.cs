@@ -18,6 +18,7 @@ builder.Services.AddMarten(config =>
 }).UseLightweightSessions(); // best practice for our case
 if (builder.Environment.IsDevelopment())
 {
+    // we shall use a retry method, because what if DB isn't ready  
     builder.Services.InitializeMartenWith<CatalogInitialData>();
 }
 var app = builder.Build();

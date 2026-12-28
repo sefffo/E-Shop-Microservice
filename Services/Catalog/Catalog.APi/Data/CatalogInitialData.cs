@@ -13,6 +13,7 @@ public class CatalogInitialData : IInitialData
         //query is the way to check or read the data in Marten 
         if (await session.Query<Models.Product>().AnyAsync() )return; // if not exisit we gonna continue the seeding
         // upsert marten function to seed the data
+        //TODO:adding the polly mechanism
         session.Store(PreConfiguredProductsData()); // it already checks the duplication 
         await session.SaveChangesAsync();
     }

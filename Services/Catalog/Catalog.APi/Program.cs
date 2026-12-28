@@ -5,6 +5,12 @@ using Marten;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: false);
+    builder.Configuration.AddEnvironmentVariables();
+    builder.Configuration.AddCommandLine(args);
+}
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -12,9 +18,16 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddCarter();
 builder.Services.AddBuildingBlocks(typeof(Program).Assembly);
+var connectionString = builder.Configuration.GetConnectionString("CatalogDb");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Connection string 'CatalogDb' is missing. Configure ConnectionStrings:CatalogDb in appsettings.local.json, .NET user-secrets, or the ConnectionStrings__CatalogDb environment variable.");
+}
+
 builder.Services.AddMarten(config =>
 {
-    config.Connection(builder.Configuration.GetConnectionString("CatalogDb")!);
+    config.Connection(connectionString);
 }).UseLightweightSessions(); // best practice for our case
 if (builder.Environment.IsDevelopment())
 {

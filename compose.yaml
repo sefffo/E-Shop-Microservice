@@ -6,11 +6,11 @@
 
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
       POSTGRES_DB: CatalogDb
     
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${CATALOG_DB_PORT:-5434}:5432"
 
     volumes:
       - postgres_catalog:/var/lib/postgresql

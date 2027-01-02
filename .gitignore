@@ -5,3 +5,4 @@ riderModule.iml
 /_ReSharper.Caches/
 /.env
 /Services/Catalog/Catalog.APi/appsettings.local.json
+/.https/

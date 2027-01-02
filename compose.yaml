@@ -21,5 +21,26 @@
       timeout: 5s
       retries: 5
 
+  catalog.api:
+    image: catalog.api
+    depends_on:
+      - catalogdb
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_HTTPS_PORTS: 8081
+      ASPNETCORE_HTTPS_PORT: 6060
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/catalog.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${DEV_HTTPS_CERT_PASSWORD:?Set DEV_HTTPS_CERT_PASSWORD in the root .env file}
+      ConnectionStrings__CatalogDb: "Server=catalogdb;Port=5432;Database=CatalogDb;User Id=postgres;Password=${POSTGRES_PASSWORD};Include Error Detail=true"
+    ports:
+      - "6000:8080"
+      - "6060:8081"
+    volumes:
+      - ./.https/catalog.pfx:/https/catalog.pfx:ro
+    build:
+      context: .
+      dockerfile: Services/Catalog/Catalog.APi/Dockerfile
+
 volumes:
   postgres_catalog:

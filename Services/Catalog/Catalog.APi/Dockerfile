@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["Services/Catalog/Catalog.APi/Catalog.APi.csproj", "Services/Catalog/Catalog.APi/"]
+COPY ["BuldingBlocks/Building-Blocks/Building-Blocks.csproj", "BuldingBlocks/Building-Blocks/"]
 RUN dotnet restore "Services/Catalog/Catalog.APi/Catalog.APi.csproj"
 COPY . .
 WORKDIR "/src/Services/Catalog/Catalog.APi"

@@ -1,7 +1,9 @@
 using Building_Blocks.Extensions;
 using Carter;
 using Catalog.APi.Data;
+using HealthChecks.UI.Client;
 using Marten;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,15 +27,15 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Connection string 'CatalogDb' is missing. Configure ConnectionStrings:CatalogDb in appsettings.local.json, .NET user-secrets, or the ConnectionStrings__CatalogDb environment variable.");
 }
 
-builder.Services.AddMarten(config =>
-{
-    config.Connection(connectionString);
-}).UseLightweightSessions(); // best practice for our case
+builder.Services.AddMarten(config => { config.Connection(connectionString); })
+    .UseLightweightSessions(); // best practice for our case
 if (builder.Environment.IsDevelopment())
 {
     // we shall use a retry method, because what if DB isn't ready  
     builder.Services.InitializeMartenWith<CatalogInitialData>();
 }
+
+builder.Services.AddHealthChecks().AddNpgSql(builder.Configuration.GetConnectionString("CatalogDb")!);
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -48,5 +50,11 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.MapCarter();
 
+app.UseHealthChecks("/health",
+    new HealthCheckOptions()
+    {
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    }
+);
 
 app.Run();
